@@ -1,0 +1,2127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Martial Bailly // Project Management Officer — Mission Dossier</title>
+<meta name="description" content="Martial Bailly — Project Management Officer at OHB Hellas. Scrum, agile, space systems, onboard HPC. Ask HERMES AI anything." />
+<meta name="author" content="Martial Bailly" />
+<meta property="og:title" content="Martial Bailly // Project Management Officer" />
+<meta property="og:description" content="Mission Dossier — Project Management Officer at OHB Hellas. Ask HERMES AI." />
+<meta property="og:type" content="website" />
+<meta name="theme-color" content="#0a0a0f" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Orbitron:wght@500;700;900&family=Space+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet" />
+
+<style>
+/* =====================================================
+   MISSION CONTROL — DESIGN TOKENS
+===================================================== */
+:root {
+  --bg-deep: #050509;
+  --bg: #0a0a10;
+  --bg-2: #0e0e17;
+  --panel: rgba(18, 18, 28, 0.72);
+  --panel-solid: #11111b;
+  --line: rgba(255, 120, 40, 0.28);
+  --line-soft: rgba(255, 255, 255, 0.08);
+  --ink: #e9e5dc;
+  --ink-dim: #9b9690;
+  --ink-faint: #5a5650;
+  --mars: #ff6a2c;
+  --mars-bright: #ff8a4a;
+  --mars-deep: #c0461a;
+  --ember: #ffb07a;
+  --oxygen: #7ad9ff;
+  --hazard: #ffe16a;
+  --green: #6effb1;
+  --red: #ff4e5e;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: "Space Grotesk", Inter, ui-sans-serif, system-ui, sans-serif;
+  --display: "Orbitron", "Space Grotesk", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg-deep); color: var(--ink); font-family: var(--sans); }
+html { scroll-behavior: smooth; }
+body {
+  overflow-x: hidden;
+  min-height: 100vh;
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(255, 106, 44, 0.14), transparent 60%),
+    radial-gradient(900px 500px at 10% 10%, rgba(122, 217, 255, 0.06), transparent 60%),
+    linear-gradient(180deg, #05050a 0%, #070710 40%, #0a0a12 100%);
+}
+
+a { color: var(--mars-bright); text-decoration: none; }
+a:hover { color: var(--ember); }
+
+/* =====================================================
+   BOOT SCREEN
+===================================================== */
+#boot {
+  position: fixed; inset: 0; z-index: 9999;
+  background: #000;
+  color: var(--mars-bright);
+  font-family: var(--mono);
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  padding: 6vh 8vw;
+  transition: opacity .6s ease, visibility .6s ease;
+}
+#boot.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+#boot .boot-line { font-size: 13px; letter-spacing: 0.08em; margin: 2px 0; opacity: 0; transform: translateY(4px); }
+#boot .boot-line.in { opacity: 1; transform: none; transition: all .3s ease; }
+#boot .boot-ok { color: var(--green); }
+#boot .boot-warn { color: var(--hazard); }
+#boot .boot-bar {
+  margin-top: 20px; width: min(520px, 80vw); height: 6px;
+  background: #120a06; border: 1px solid rgba(255, 106, 44, 0.35);
+}
+#boot .boot-bar > span { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--mars-deep), var(--mars-bright)); transition: width .1s linear; }
+#boot .boot-brand { font-family: var(--display); color: var(--mars); font-size: 22px; letter-spacing: 0.3em; margin-bottom: 24px; }
+
+/* =====================================================
+   HUD OVERLAY (fixed framing)
+===================================================== */
+.hud-frame {
+  position: fixed; inset: 0; pointer-events: none; z-index: 50;
+  mix-blend-mode: screen;
+}
+.hud-frame::before, .hud-frame::after {
+  content: ""; position: absolute; width: 40px; height: 40px;
+  border: 1px solid rgba(255, 106, 44, 0.5);
+}
+.hud-frame::before { top: 12px; left: 12px; border-right: none; border-bottom: none; }
+.hud-frame::after  { top: 12px; right: 12px; border-left: none; border-bottom: none; }
+.hud-br-l, .hud-br-r { position: absolute; width: 40px; height: 40px; border: 1px solid rgba(255, 106, 44, 0.5); }
+.hud-br-l { bottom: 12px; left: 12px; border-right: none; border-top: none; }
+.hud-br-r { bottom: 12px; right: 12px; border-left: none; border-top: none; }
+
+.scanline {
+  position: fixed; inset: 0; pointer-events: none; z-index: 40;
+  background: repeating-linear-gradient(180deg, rgba(255,255,255,0.02) 0 1px, transparent 1px 3px);
+  mix-blend-mode: overlay;
+}
+.noise {
+  position: fixed; inset: 0; pointer-events: none; z-index: 41; opacity: 0.04;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* =====================================================
+   TOP STATUS BAR
+===================================================== */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 22px;
+  gap: 12px; flex-wrap: wrap;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--ink-dim);
+  background: linear-gradient(180deg, rgba(5,5,10,0.92), rgba(5,5,10,0.55));
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line-soft);
+}
+.topbar .group { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.topbar .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); animation: pulse 1.6s infinite; flex-shrink: 0; }
+.topbar b { color: var(--mars-bright); font-weight: 500; }
+.topbar .mono { color: var(--ink); }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
+
+/* Hide low-priority topbar items on narrow screens so nothing clips */
+@media (max-width: 1100px) { .topbar .hide-md { display: none; } }
+@media (max-width: 720px)  { .topbar .hide-sm { display: none; } .topbar { font-size: 10px; } }
+
+/* =====================================================
+   MARQUEE / TICKER BAND
+===================================================== */
+.marquee {
+  position: fixed; top: 42px; left: 0; right: 0; z-index: 59;
+  height: 26px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(255, 106, 44, 0.08), rgba(255, 106, 44, 0.02));
+  border-top: 1px solid rgba(255, 106, 44, 0.15);
+  border-bottom: 1px solid rgba(255, 106, 44, 0.15);
+  backdrop-filter: blur(4px);
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--ember);
+  display: flex; align-items: center;
+}
+.marquee .track {
+  display: inline-flex; white-space: nowrap;
+  animation: scroll-x 55s linear infinite;
+  padding-left: 100%;
+}
+.marquee .track span { margin: 0 28px; display: inline-flex; align-items: center; gap: 10px; }
+.marquee .track b { color: var(--mars-bright); }
+.marquee .track i {
+  font-style: normal; color: var(--green);
+}
+.marquee .track .sep { color: var(--ink-faint); }
+@keyframes scroll-x { to { transform: translateX(-50%); } }
+
+/* =====================================================
+   GLITCH section headings
+===================================================== */
+.section-head h2 {
+  position: relative;
+}
+.section-head h2::before,
+.section-head h2::after {
+  content: attr(data-text);
+  position: absolute; left: 0; top: 0; width: 100%;
+  pointer-events: none;
+}
+.section-head h2::before {
+  color: var(--mars); clip-path: inset(0 0 60% 0); transform: translateX(0);
+  mix-blend-mode: screen; opacity: 0;
+}
+.section-head h2::after {
+  color: var(--oxygen); clip-path: inset(60% 0 0 0); transform: translateX(0);
+  mix-blend-mode: screen; opacity: 0;
+}
+.section-head h2.glitch::before { animation: glitch-a 3.4s steps(2) infinite; }
+.section-head h2.glitch::after  { animation: glitch-b 3.4s steps(2) infinite; }
+@keyframes glitch-a {
+  0%,92%,100% { opacity: 0; transform: translateX(0); }
+  93% { opacity: 0.8; transform: translateX(-2px); }
+  95% { opacity: 0.8; transform: translateX(2px); }
+  97% { opacity: 0.8; transform: translateX(-1px); }
+}
+@keyframes glitch-b {
+  0%,92%,100% { opacity: 0; transform: translateX(0); }
+  93% { opacity: 0.8; transform: translateX(2px); }
+  95% { opacity: 0.8; transform: translateX(-2px); }
+  97% { opacity: 0.8; transform: translateX(1px); }
+}
+
+/* =====================================================
+   MISSION STATS STRIP
+===================================================== */
+.stats-strip {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1px; background: var(--line-soft);
+  border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft);
+  position: relative;
+}
+.stats-strip .stat {
+  background: var(--bg);
+  padding: 22px 22px;
+  font-family: var(--mono);
+  display: flex; flex-direction: column; gap: 8px;
+  position: relative;
+  min-width: 0;
+  overflow-x: hidden;              /* clips horizontal sweep line only; text can grow vertically */
+}
+.stats-strip .stat::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--mars), transparent);
+  transform: translateX(-100%);
+  animation: stat-sweep 8s linear infinite;
+}
+.stats-strip .stat:nth-child(2)::before { animation-delay: 2s; }
+.stats-strip .stat:nth-child(3)::before { animation-delay: 4s; }
+.stats-strip .stat:nth-child(4)::before { animation-delay: 6s; }
+@keyframes stat-sweep { 50%,100% { transform: translateX(100%); } }
+
+.stats-strip .stat .label {
+  font-size: 10px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--ink-faint);
+}
+.stats-strip .stat .value {
+  font-family: var(--display); font-size: clamp(20px, 2.1vw, 28px); color: var(--ink);
+  letter-spacing: 0.02em; line-height: 1.15; font-weight: 700;
+  word-break: break-word;
+}
+.stats-strip .stat .value b { color: var(--mars-bright); }
+.stats-strip .stat .sub {
+  font-size: 11px; color: var(--ink-dim); letter-spacing: 0.12em; line-height: 1.5;
+}
+
+/* =====================================================
+   TYPEWRITER hero title cursor
+===================================================== */
+.hero h1 .type-cursor {
+  display: inline-block; width: 0.08em; height: 0.8em;
+  background: var(--mars);
+  vertical-align: baseline; margin-left: 6px;
+  animation: blink 0.9s step-end infinite;
+}
+
+/* =====================================================
+   NAV (side dot-rail)
+===================================================== */
+.sidenav {
+  position: fixed; left: 16px; top: 50%; transform: translateY(-50%); z-index: 55;
+  display: flex; flex-direction: column; gap: 22px;
+  width: 14px; /* reserved footprint — no overlap with content */
+}
+.sidenav::before {
+  content: ""; position: absolute; left: 6px; top: -14px; bottom: -14px; width: 1px;
+  background: linear-gradient(180deg, transparent, var(--line-soft) 15%, var(--line-soft) 85%, transparent);
+}
+.sidenav a {
+  position: relative; display: grid; place-items: center;
+  width: 14px; height: 14px; text-decoration: none;
+}
+.sidenav a::after {
+  content: ""; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--ink-faint);
+  transition: all .2s ease;
+}
+.sidenav a::before {
+  content: attr(data-label);
+  position: absolute; left: 22px; top: 50%; transform: translateY(-50%) translateX(-6px);
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--mars-bright); white-space: nowrap;
+  padding: 5px 10px; background: rgba(10, 10, 16, 0.92); border: 1px solid var(--line);
+  opacity: 0; pointer-events: none;
+  transition: all .2s ease;
+}
+.sidenav a:hover::before { opacity: 1; transform: translateY(-50%) translateX(0); }
+.sidenav a:hover::after,
+.sidenav a.active::after {
+  background: var(--mars); width: 10px; height: 10px;
+  box-shadow: 0 0 10px var(--mars), 0 0 20px rgba(255, 106, 44, 0.4);
+}
+@media (max-width: 900px) { .sidenav { display: none; } }
+
+/* =====================================================
+   HERO
+===================================================== */
+.hero {
+  position: relative; min-height: 100vh; width: 100%;
+  display: grid; grid-template-columns: 1.1fr 1fr; align-items: center;
+  padding: 120px 8vw 60px 12vw; /* extra left padding reserves space for dot-rail */
+  overflow: hidden;
+}
+@media (max-width: 1200px) { .hero { padding-left: 10vw; } }
+@media (max-width: 1000px) { .hero { grid-template-columns: 1fr; gap: 10px; padding: 130px 6vw 40px; } }
+
+/* sections reserve left space for the dot-rail too */
+section.block { padding-left: 12vw; }
+@media (max-width: 1200px) { section.block { padding-left: 10vw; } }
+@media (max-width: 900px)  { section.block { padding-left: 6vw; padding-right: 6vw; } }
+
+#scene {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0;
+  background:
+    radial-gradient(60% 40% at 70% 85%, rgba(255, 106, 44, 0.15), transparent 70%),
+    radial-gradient(80% 50% at 20% 20%, rgba(122, 217, 255, 0.05), transparent 70%);
+}
+.hero-content {
+  position: relative; z-index: 2;
+  max-width: 640px;
+}
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase;
+  color: var(--mars-bright);
+  padding: 6px 10px; border: 1px solid var(--line);
+  background: rgba(255, 106, 44, 0.06);
+}
+.hero-tag .spark { width: 6px; height: 6px; background: var(--mars); border-radius: 50%; box-shadow: 0 0 10px var(--mars); }
+
+.hero h1 {
+  font-family: var(--display);
+  font-size: clamp(40px, 6.4vw, 86px);
+  line-height: 1.08;               /* was 0.96 — was clipping y/g/p descenders */
+  margin: 18px 0 14px;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  padding-bottom: 0.08em;          /* extra breathing room for descenders */
+}
+.hero h1 .mars {
+  display: inline-block;
+  padding: 0 0.04em 0.08em;        /* prevents background-clip:text from cropping "y" */
+  background: linear-gradient(180deg, var(--ember), var(--mars) 45%, var(--mars-deep));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.hero .role {
+  font-family: var(--mono); font-size: 13px; letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--ink-dim); margin-bottom: 24px;
+}
+.hero .role b { color: var(--mars-bright); font-weight: 600; }
+
+.hero .lede {
+  font-size: clamp(15px, 1.2vw, 17px);
+  line-height: 1.6; color: var(--ink);
+  max-width: 560px;
+  margin-bottom: 28px;
+}
+.hero .lede em { color: var(--mars-bright); font-style: normal; }
+
+.hero-cta { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn {
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase;
+  padding: 12px 18px; border: 1px solid var(--line);
+  background: transparent; color: var(--ink); cursor: pointer;
+  transition: all .2s ease; text-decoration: none; display: inline-flex; align-items: center; gap: 10px;
+}
+.btn:hover { border-color: var(--mars); background: rgba(255, 106, 44, 0.08); color: var(--mars-bright); }
+.btn.primary { background: var(--mars); color: #120600; border-color: var(--mars); font-weight: 600; }
+.btn.primary:hover { background: var(--mars-bright); color: #120600; }
+.btn .arrow { transition: transform .2s ease; }
+.btn:hover .arrow { transform: translateX(3px); }
+
+.hero-meta {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+  margin-top: 46px; max-width: 560px;
+  font-family: var(--mono);
+}
+.hero-meta .cell { border-top: 1px solid var(--line-soft); padding-top: 10px; }
+.hero-meta .label { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 6px; }
+.hero-meta .value { font-size: 13px; color: var(--ink); }
+.hero-meta .value b { color: var(--mars-bright); }
+
+/* Scene right column on desktop (astronaut container) */
+.scene-right {
+  position: relative; z-index: 1; height: 80vh; min-height: 520px;
+}
+.scene-badge {
+  position: absolute; right: 20px; top: 20px; z-index: 3;
+  border: 1px solid var(--line);
+  padding: 10px 12px; background: rgba(10, 10, 16, 0.6);
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-dim);
+}
+.scene-badge .v { color: var(--mars-bright); }
+@media (max-width: 1000px) { .scene-right { height: 60vh; min-height: 420px; } }
+
+/* ============ CONTROL MODE OVERLAY ============ */
+.ctrl-panel {
+  position: absolute; right: 20px; bottom: 22px; z-index: 4;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+  pointer-events: none;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+}
+.ctrl-btn {
+  pointer-events: auto; cursor: pointer;
+  border: 1px solid var(--mars-bright);
+  background: rgba(10,10,16,0.72); color: var(--mars-bright);
+  padding: 10px 14px; letter-spacing: 0.22em;
+  transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+  backdrop-filter: blur(4px);
+}
+.ctrl-btn:hover { background: var(--mars-bright); color: #0b0508; box-shadow: 0 0 22px rgba(255,106,44,0.55); }
+.ctrl-btn.on { background: var(--mars-bright); color: #0b0508; box-shadow: 0 0 22px rgba(255,106,44,0.55); }
+.ctrl-btn .dot {
+  display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+  background: #ff3020; margin-right: 8px; vertical-align: middle;
+  box-shadow: 0 0 8px #ff3020;
+  animation: ctrlBlink 1.2s steps(2,end) infinite;
+}
+.ctrl-btn.on .dot { background: #6effb1; box-shadow: 0 0 8px #6effb1; }
+@keyframes ctrlBlink { 50% { opacity: 0.25; } }
+
+.ctrl-hud {
+  pointer-events: none; opacity: 0; transform: translateY(6px);
+  transition: opacity .3s ease, transform .3s ease;
+  border: 1px solid var(--line);
+  background: rgba(10,10,16,0.72);
+  padding: 10px 14px; min-width: 230px; color: var(--ink-dim);
+  backdrop-filter: blur(4px);
+}
+.ctrl-hud.on { opacity: 1; transform: translateY(0); }
+.ctrl-hud .row { display: flex; justify-content: space-between; gap: 18px; line-height: 1.7; }
+.ctrl-hud .row b { color: var(--mars-bright); font-weight: 600; letter-spacing: 0.18em; }
+.ctrl-hud .bar {
+  margin-top: 6px; height: 4px; background: rgba(255,106,44,0.12); border: 1px solid var(--line);
+  position: relative; overflow: hidden;
+}
+.ctrl-hud .bar > i {
+  display: block; height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--mars-bright), #ffb070);
+  transition: width .25s ease;
+}
+.ctrl-hud .keys { margin-top: 8px; color: var(--ink-faint); font-size: 9px; letter-spacing: 0.22em; }
+.ctrl-hud .keys kbd {
+  display: inline-block; padding: 1px 5px; margin: 0 1px;
+  border: 1px solid var(--line); color: var(--ink-dim);
+  background: rgba(255,255,255,0.03); border-radius: 2px;
+  font-family: var(--mono); font-size: 9px;
+}
+
+.ctrl-toast {
+  position: absolute; left: 50%; top: 22%; transform: translate(-50%, -10px);
+  z-index: 5; pointer-events: none;
+  opacity: 0; transition: opacity .5s ease, transform .5s ease;
+  border: 1px solid var(--mars-bright);
+  background: rgba(10,10,16,0.85);
+  padding: 14px 22px;
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase;
+  color: var(--mars-bright);
+  box-shadow: 0 0 30px rgba(255,106,44,0.35);
+}
+.ctrl-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.ctrl-toast .big { display: block; font-size: 20px; color: #fff; letter-spacing: 0.1em; margin-top: 4px; }
+
+/* =====================================================
+   SECTION BASE
+===================================================== */
+section.block { position: relative; padding: 100px 8vw; border-top: 1px solid var(--line-soft); }
+.section-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 18px; margin-bottom: 36px; }
+.section-head .tag { font-family: var(--mono); font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--mars-bright); flex-shrink: 0; }
+.section-head h2 {
+  font-family: var(--display); font-size: clamp(26px, 3.2vw, 42px); margin: 0; color: var(--ink);
+  letter-spacing: 0.02em; line-height: 1.15; padding-bottom: 0.04em;
+}
+.section-head .pipe { color: var(--ink-faint); font-family: var(--mono); font-size: 12px; }
+
+/* =====================================================
+   CHAT — HERMES AI
+===================================================== */
+#comms { background: linear-gradient(180deg, transparent, rgba(255, 106, 44, 0.03)); }
+.chat-wrap {
+  display: grid; grid-template-columns: 280px 1fr; gap: 24px;
+  max-width: 1200px; margin: 0 auto;
+}
+@media (max-width: 900px) { .chat-wrap { grid-template-columns: 1fr; } }
+
+.chat-side {
+  background: var(--panel); border: 1px solid var(--line-soft);
+  padding: 18px; font-family: var(--mono); font-size: 12px; color: var(--ink-dim);
+}
+.chat-side h3 {
+  font-family: var(--display); font-size: 13px; color: var(--mars-bright);
+  letter-spacing: 0.2em; text-transform: uppercase; margin: 0 0 14px;
+}
+.chat-side ul { list-style: none; padding: 0; margin: 0; }
+.chat-side li {
+  padding: 8px 10px; border: 1px solid transparent; cursor: pointer;
+  color: var(--ink); font-size: 12px;
+  transition: all .15s ease;
+  margin-bottom: 6px;
+}
+.chat-side li:hover { border-color: var(--line); background: rgba(255, 106, 44, 0.06); color: var(--mars-bright); }
+.chat-side li::before { content: "›"; color: var(--mars); margin-right: 8px; }
+
+.terminal {
+  background: #07070d;
+  border: 1px solid var(--line);
+  box-shadow: 0 0 0 1px rgba(255, 106, 44, 0.06), inset 0 0 80px rgba(255, 106, 44, 0.04);
+  position: relative;
+  min-height: 520px; display: flex; flex-direction: column;
+}
+.terminal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px; border-bottom: 1px solid var(--line-soft);
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--ink-dim);
+}
+.terminal-head .title { color: var(--mars-bright); }
+.terminal-head .dots { display: flex; gap: 6px; }
+.terminal-head .dots span { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.terminal-head .dots span:nth-child(1) { background: var(--red); }
+.terminal-head .dots span:nth-child(2) { background: var(--hazard); }
+.terminal-head .dots span:nth-child(3) { background: var(--green); }
+
+.terminal-log {
+  flex: 1; padding: 18px; overflow-y: auto;
+  font-family: var(--mono); font-size: 13px; line-height: 1.65; color: var(--ink);
+  max-height: 58vh;
+}
+.terminal-log::-webkit-scrollbar { width: 6px; }
+.terminal-log::-webkit-scrollbar-thumb { background: rgba(255, 106, 44, 0.3); }
+.msg { margin-bottom: 14px; }
+.msg .who {
+  font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.msg.hermes .who { color: var(--mars-bright); }
+.msg.user .who { color: var(--oxygen); }
+.msg.sys .who { color: var(--ink-faint); }
+.msg .body { white-space: pre-wrap; }
+.msg.hermes .body { color: var(--ink); }
+.msg.user .body { color: #cfeeff; }
+.msg.sys .body { color: var(--ink-faint); font-style: italic; }
+.msg .body ul { margin: 6px 0 4px 16px; padding: 0; }
+.msg .body li { margin: 2px 0; }
+
+.cursor {
+  display: inline-block; width: 9px; height: 15px; background: var(--mars-bright);
+  vertical-align: middle; margin-left: 2px; animation: blink 1s step-end infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+.terminal-form {
+  display: flex; gap: 10px; padding: 12px; border-top: 1px solid var(--line-soft);
+  background: rgba(255, 106, 44, 0.03);
+}
+.terminal-form .prompt { color: var(--mars-bright); font-family: var(--mono); }
+.terminal-form input {
+  flex: 1; background: transparent; border: none; outline: none;
+  color: var(--ink); font-family: var(--mono); font-size: 13px;
+}
+.terminal-form input::placeholder { color: var(--ink-faint); }
+.terminal-form button {
+  background: var(--mars); color: #120600; border: none;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+  padding: 6px 12px; cursor: pointer; font-weight: 600;
+}
+.terminal-form button:hover { background: var(--mars-bright); }
+
+/* =====================================================
+   MISSION LOG — TIMELINE (EXPERIENCE)
+===================================================== */
+.timeline { position: relative; max-width: 980px; margin: 0 auto; padding-left: 40px; }
+.timeline::before {
+  content: ""; position: absolute; left: 12px; top: 0; bottom: 0; width: 1px;
+  background: linear-gradient(180deg, transparent, var(--line) 15%, var(--line) 85%, transparent);
+}
+.tl-item { position: relative; padding: 14px 0 34px; }
+.tl-item::before {
+  content: ""; position: absolute; left: -34px; top: 22px;
+  width: 13px; height: 13px; border-radius: 50%;
+  background: var(--bg-deep); border: 2px solid var(--mars);
+  box-shadow: 0 0 14px rgba(255, 106, 44, 0.6);
+}
+.tl-item.active::before { background: var(--mars); animation: pulse 1.6s infinite; }
+.tl-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px;
+  margin-bottom: 4px;
+}
+.tl-role { font-family: var(--display); font-size: 20px; color: var(--ink); }
+.tl-org { font-family: var(--mono); font-size: 13px; color: var(--mars-bright); }
+.tl-meta { font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-dim); }
+.tl-body { color: var(--ink-dim); font-size: 14px; line-height: 1.65; max-width: 820px; }
+.tl-body ul { margin: 8px 0 0; padding-left: 18px; }
+.tl-body li { margin: 4px 0; color: var(--ink); }
+.tl-body li::marker { color: var(--mars); }
+.tl-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.tl-tags span {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--mars-bright); padding: 3px 8px; border: 1px solid var(--line);
+  background: rgba(255, 106, 44, 0.05);
+}
+
+/* =====================================================
+   SYSTEMS GRID — SKILLS
+===================================================== */
+.sys-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+.sys-card {
+  background: var(--panel); border: 1px solid var(--line-soft);
+  padding: 20px;
+  position: relative;
+}
+.sys-card::before {
+  content: ""; position: absolute; top: 0; left: 0; width: 24px; height: 1px; background: var(--mars);
+}
+.sys-card h4 {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--mars-bright); margin: 0 0 12px;
+}
+.sys-card .sys-icon {
+  width: 34px; height: 34px; margin-bottom: 10px;
+  display: grid; place-items: center;
+  border: 1px solid var(--line); color: var(--mars-bright);
+  font-family: var(--mono); font-weight: 700; font-size: 13px;
+}
+.sys-card ul { list-style: none; padding: 0; margin: 0; }
+.sys-card li {
+  font-family: var(--mono); font-size: 12px; color: var(--ink); padding: 4px 0;
+  display: flex; justify-content: space-between; gap: 8px;
+  border-bottom: 1px dashed var(--line-soft);
+}
+.sys-card li:last-child { border-bottom: none; }
+.sys-card li .bar {
+  display: inline-block; width: 70px; height: 4px; background: rgba(255,255,255,0.06); position: relative; align-self: center;
+}
+.sys-card li .bar > span { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, var(--mars-deep), var(--mars-bright)); }
+
+/* =====================================================
+   COMMS / CONTACT
+===================================================== */
+.comms-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; max-width: 980px; }
+.comm-card {
+  border: 1px solid var(--line-soft); background: var(--panel); padding: 18px;
+  display: flex; flex-direction: column; gap: 6px;
+  font-family: var(--mono);
+}
+.comm-card .lbl { font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-faint); }
+.comm-card .val { font-size: 15px; color: var(--ink); word-break: break-word; }
+.comm-card .val a { color: var(--mars-bright); }
+
+/* =====================================================
+   FOOTER
+===================================================== */
+footer {
+  padding: 40px 8vw 60px; border-top: 1px solid var(--line-soft);
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--ink-faint);
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+}
+footer b { color: var(--mars-bright); }
+
+/* =====================================================
+   UTIL
+===================================================== */
+/* Content ALWAYS visible. A tiny fade-up animation plays once on load if .in class lands,
+   but the default (no-JS / no-observer) state is fully visible — nothing stays empty. */
+.reveal { opacity: 1; transform: none; transition: opacity .6s ease, transform .6s ease; }
+
+.hud-corner { position: absolute; width: 14px; height: 14px; border: 1px solid var(--line); }
+.hud-corner.tl { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+.hud-corner.tr { top: -1px; right: -1px; border-left: none; border-bottom: none; }
+.hud-corner.bl { bottom: -1px; left: -1px; border-right: none; border-top: none; }
+.hud-corner.br { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+
+.section-with-corners { position: relative; }
+</style>
+</head>
+<body>
+
+<!-- BOOT SCREEN -->
+<div id="boot" aria-hidden="true">
+  <div class="boot-brand">MISSION CONTROL // HERMES-VII</div>
+  <div id="bootLog" role="log" aria-live="polite"></div>
+  <div class="boot-bar"><span id="bootBar"></span></div>
+</div>
+
+<!-- HUD OVERLAYS -->
+<div class="hud-frame" aria-hidden="true"><div class="hud-br-l"></div><div class="hud-br-r"></div></div>
+<div class="scanline" aria-hidden="true"></div>
+<div class="noise" aria-hidden="true"></div>
+
+<!-- TOP STATUS BAR -->
+<div class="topbar" role="banner">
+  <div class="group">
+    <span class="dot" aria-hidden="true"></span>
+    <span class="hide-sm">SIGNAL: <b>ACTIVE</b></span>
+    <span class="hide-md">MISSION: <b>OHB HELLAS / HERAKLION</b></span>
+    <span>ROLE: <b>PROJECT MANAGEMENT OFFICER</b></span>
+  </div>
+  <div class="group">
+    <span class="hide-sm">SOL <span id="sol" class="mono">—</span></span>
+    <span id="clock" class="mono">00:00:00 UTC</span>
+  </div>
+</div>
+
+<!-- MARQUEE / TICKER BAND -->
+<div class="marquee" aria-hidden="true">
+  <div class="track">
+    <span><b>▸ ESA SENTINEL-CLASS</b><span class="sep">//</span>on-board processing <i>NOMINAL</i></span>
+    <span><b>▸ BRANCH BUILD-OUT</b><span class="sep">//</span>OHB HELLAS Heraklion <i>T+SOL active</i></span>
+    <span><b>▸ SCRUM ROLLOUT</b><span class="sep">//</span>JIRA · Confluence <i>DEPLOYED</i></span>
+    <span><b>▸ BD PIPELINE</b><span class="sep">//</span>On-board HPC · Advanced Mfg · Sat &amp; Ground</span>
+    <span><b>▸ HIRING</b><span class="sep">//</span>talent acquisition <i>OPEN</i></span>
+    <span><b>▸ CONSORTIA</b><span class="sep">//</span>ESA · CNES · Airbus</span>
+    <span><b>▸ LANGUAGES</b><span class="sep">//</span>FR · EN · ES</span>
+    <span><b>▸ BASE</b><span class="sep">//</span>Athens · Heraklion, GR</span>
+    <!-- duplicate so the scroll is seamless -->
+    <span><b>▸ ESA SENTINEL-CLASS</b><span class="sep">//</span>on-board processing <i>NOMINAL</i></span>
+    <span><b>▸ BRANCH BUILD-OUT</b><span class="sep">//</span>OHB HELLAS Heraklion <i>T+SOL active</i></span>
+    <span><b>▸ SCRUM ROLLOUT</b><span class="sep">//</span>JIRA · Confluence <i>DEPLOYED</i></span>
+    <span><b>▸ BD PIPELINE</b><span class="sep">//</span>On-board HPC · Advanced Mfg · Sat &amp; Ground</span>
+    <span><b>▸ HIRING</b><span class="sep">//</span>talent acquisition <i>OPEN</i></span>
+    <span><b>▸ CONSORTIA</b><span class="sep">//</span>ESA · CNES · Airbus</span>
+    <span><b>▸ LANGUAGES</b><span class="sep">//</span>FR · EN · ES</span>
+    <span><b>▸ BASE</b><span class="sep">//</span>Athens · Heraklion, GR</span>
+  </div>
+</div>
+
+<!-- SIDE NAV (dot rail; labels appear on hover) -->
+<nav class="sidenav" aria-label="Section navigation">
+  <a href="#hero"     data-nav="hero"     class="active" data-label="01 / Briefing"     aria-label="Go to Briefing"></a>
+  <a href="#comms"    data-nav="comms"                    data-label="02 / HERMES AI"    aria-label="Go to HERMES AI"></a>
+  <a href="#log"      data-nav="log"                      data-label="03 / Mission Log"  aria-label="Go to Mission Log"></a>
+  <a href="#training" data-nav="training"                 data-label="04 / Training"     aria-label="Go to Training"></a>
+  <a href="#systems"  data-nav="systems"                  data-label="05 / Systems"      aria-label="Go to Systems"></a>
+  <a href="#contact"  data-nav="contact"                  data-label="06 / Contact"      aria-label="Go to Contact"></a>
+</nav>
+
+<!-- HERO -->
+<section id="hero" class="hero">
+  <canvas id="scene" aria-label="3D Martian scene with astronaut"></canvas>
+
+  <div class="hero-content">
+    <span class="hero-tag"><span class="spark"></span> Mission Dossier // Operator Profile</span>
+    <h1 id="heroName"><span id="heroLine1">Martial</span><br/><span class="mars" id="heroLine2">Bailly</span></h1>
+    <div class="role">// <b>Project Management Officer</b> &nbsp;·&nbsp; Space Systems &nbsp;·&nbsp; OHB Hellas</div>
+    <p class="lede">
+      I'm the PM you call when the mission is unforgiving and the timeline is worse.
+      Right now I'm <em>building OHB Hellas' new branch in Heraklion</em> from a blank page —
+      contracts, Scrum, hiring, and on-board processing work for an <em>ESA Sentinel-class</em>
+      mission. Engineer by training. <em>Project manager by craft.</em>
+      I don't look for jobs. I pick missions worth running.
+    </p>
+    <div class="hero-cta">
+      <a class="btn primary" href="#comms">Interrogate HERMES AI <span class="arrow">→</span></a>
+      <a class="btn" href="#log">Read Mission Log</a>
+      <a class="btn" href="mailto:mb5760.mb@gmail.com">Open Channel</a>
+    </div>
+
+    <div class="hero-meta">
+      <div class="cell"><div class="label">Status</div><div class="value"><b>Operational</b> // OHB Hellas</div></div>
+      <div class="cell"><div class="label">Base</div><div class="value">Athens · Heraklion, GR</div></div>
+      <div class="cell"><div class="label">Languages</div><div class="value">FR · EN · ES</div></div>
+    </div>
+  </div>
+
+  <div class="scene-right" aria-hidden="true">
+    <div class="scene-badge">OPERATOR-01 // <span class="v">VITALS NOMINAL</span></div>
+
+    <!-- Manual control overlay -->
+    <div class="ctrl-panel">
+      <div class="ctrl-hud" id="ctrlHud">
+        <div class="row"><span>// Mission</span><b id="ctrlMission">ROAM</b></div>
+        <div class="row"><span>// Samples</span><b><span id="ctrlCount">0</span> / <span id="ctrlTotal">5</span></b></div>
+        <div class="bar"><i id="ctrlBar"></i></div>
+        <div class="keys">
+          <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> to move · <kbd>ESC</kbd> to exit
+        </div>
+      </div>
+      <button class="ctrl-btn" id="ctrlBtn" type="button">
+        <span class="dot"></span><span id="ctrlBtnLabel">Take Control</span>
+      </button>
+    </div>
+
+    <div class="ctrl-toast" id="ctrlToast"></div>
+  </div>
+</section>
+
+<!-- MISSION STATS STRIP -->
+<div class="stats-strip" aria-label="Mission statistics">
+  <div class="stat">
+    <div class="label">// Current Mission</div>
+    <div class="value"><b>OHB HELLAS</b></div>
+    <div class="sub">Heraklion branch · live since Jan 2025<br/>Built from zero: contracts · team · ops</div>
+  </div>
+  <div class="stat">
+    <div class="label">// Flagship Program</div>
+    <div class="value"><b>ESA</b> SENTINEL</div>
+    <div class="sub">Sentinel-class satellite mission<br/>Focus: on-board processing tasks</div>
+  </div>
+  <div class="stat">
+    <div class="label">// Methodology</div>
+    <div class="value"><b>SCRUM</b> · AGILE</div>
+    <div class="sub">JIRA · Confluence deployed<br/>Consortium &amp; financing management</div>
+  </div>
+  <div class="stat">
+    <div class="label">// Ecosystem</div>
+    <div class="value"><b>ESA</b> · <b>CNES</b> · <b>AIRBUS</b></div>
+    <div class="sub">Consortium, consulting &amp; funding<br/>Navisp · Sentinel · BLL-WB</div>
+  </div>
+  <div class="stat">
+    <div class="label">// Engineering Core</div>
+    <div class="value"><b>ROBOTICS</b> · AI</div>
+    <div class="sub">Master's · UPSSITECH Toulouse<br/>Python · C++ · Matlab · ROS · KUKA</div>
+  </div>
+</div>
+
+<!-- HERMES AI CHAT -->
+<section id="comms" class="block">
+  <div class="section-head">
+    <span class="tag">[ 02 ]</span>
+    <h2 data-text="HERMES AI // Interrogate the dossier">HERMES AI // Interrogate the dossier</h2>
+    <span class="pipe">— ask the operator anything</span>
+  </div>
+
+  <div class="chat-wrap">
+    <aside class="chat-side" aria-label="Quick prompts">
+      <h3>Suggested Queries</h3>
+      <ul id="quickList">
+        <li data-q="Who are you?">Who are you?</li>
+        <li data-q="What does a PMO actually do?">What does a PMO actually do?</li>
+        <li data-q="Tell me about OHB Hellas">Tell me about OHB Hellas</li>
+        <li data-q="What's your project management style?">Your PM style?</li>
+        <li data-q="Tell me about your experience">Full experience</li>
+        <li data-q="What programming languages do you know?">Tech stack</li>
+        <li data-q="Why would I want you on the mission?">Why you on the mission?</li>
+        <li data-q="What does it take to pull you out of OHB Hellas?">What pulls you out?</li>
+        <li data-q="Tell me about your education">Education</li>
+        <li data-q="What languages do you speak?">Spoken languages</li>
+        <li data-q="Hobbies?">Hobbies</li>
+        <li data-q="Biggest achievement?">Biggest win</li>
+      </ul>
+    </aside>
+
+    <div class="terminal" role="region" aria-label="HERMES AI terminal">
+      <div class="terminal-head">
+        <div class="title">HERMES-VII // OPERATOR INTERFACE v2.6</div>
+        <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+      </div>
+      <div class="terminal-log" id="chatLog" aria-live="polite"></div>
+      <form class="terminal-form" id="chatForm" autocomplete="off" action="javascript:void(0);" onsubmit="return false;">
+        <span class="prompt">&gt;</span>
+        <input id="chatInput" type="text" placeholder="Ask anything about Martial — role, experience, availability, skills..." aria-label="Ask HERMES AI a question" />
+        <button type="submit">Transmit</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- MISSION LOG -->
+<section id="log" class="block section-with-corners">
+  <div class="section-head">
+    <span class="tag">[ 03 ]</span>
+    <h2 data-text="Mission Log // Flight History">Mission Log // Flight History</h2>
+    <span class="pipe">— chronological</span>
+  </div>
+
+  <div class="timeline">
+    <div class="tl-item active reveal">
+      <div class="tl-head">
+        <div class="tl-role">Project Management Officer</div>
+        <div class="tl-org">OHB Hellas</div>
+        <div class="tl-meta">JAN 2025 — PRESENT · HERAKLION &amp; ATHENS, GR</div>
+      </div>
+      <div class="tl-body">
+        Standing up OHB Hellas' new branch in Heraklion, Crete. Leading day-to-day ops, contract capture, partner relationships,
+        and people management. Running Project Management on an <b>ESA Sentinel-class mission</b> with focus on <b>on-board processing</b> tasks.
+        <ul>
+          <li>Reshaping company organisation: <b>Scrum agile</b> implementation, JIRA &amp; Confluence, new progress-report scheme for all employees.</li>
+          <li>Business Development on three domains: <b>On-board High Performance Computing</b>, <b>Advanced Manufacturing</b>, <b>Satellite &amp; Ground Stations</b>.</li>
+          <li>Talent acquisition and external communications.</li>
+        </ul>
+      </div>
+      <div class="tl-tags"><span>PMO</span><span>ESA Sentinel</span><span>On-board HPC</span><span>Scrum</span><span>JIRA</span><span>BD</span><span>Hiring</span></div>
+    </div>
+
+    <div class="tl-item reveal">
+      <div class="tl-head">
+        <div class="tl-role">Project Management Officer</div>
+        <div class="tl-org">Agreenculture</div>
+        <div class="tl-meta">OCT 2023 — APR 2024 · TOULOUSE, FR</div>
+      </div>
+      <div class="tl-body">
+        Agile SCRUM delivery, consortium management, and financing management in relation with <b>CNES</b> and <b>ESA</b>.
+        Hands-on field engineering experience.
+      </div>
+      <div class="tl-tags"><span>SCRUM</span><span>CNES</span><span>ESA</span><span>Consortium</span><span>Field Ops</span></div>
+    </div>
+
+    <div class="tl-item reveal">
+      <div class="tl-head">
+        <div class="tl-role">Project Management Officer</div>
+        <div class="tl-org">MIGSO-PCUBED</div>
+        <div class="tl-meta">SEP 2023 — OCT 2023 · TOULOUSE, FR</div>
+      </div>
+      <div class="tl-body">
+        Airbus Consultant — BLL-WB Customer Line Support Functions.
+      </div>
+      <div class="tl-tags"><span>Airbus</span><span>Consulting</span><span>Aerospace</span></div>
+    </div>
+
+    <div class="tl-item reveal">
+      <div class="tl-head">
+        <div class="tl-role">PMO — End-of-Study Internship</div>
+        <div class="tl-org">Agreenculture</div>
+        <div class="tl-meta">MAR 2023 — AUG 2023 · TOULOUSE, FR</div>
+      </div>
+      <div class="tl-body">
+        Agile SCRUM delivery, consortium management, <b>NAVISP project management</b> with the ESA.
+      </div>
+      <div class="tl-tags"><span>SCRUM</span><span>ESA NAVISP</span><span>Consortium</span></div>
+    </div>
+
+    <div class="tl-item reveal">
+      <div class="tl-head">
+        <div class="tl-role">Engineering Intern (2nd year)</div>
+        <div class="tl-org">OHB System AG</div>
+        <div class="tl-meta">APR 2022 — JUL 2022 · OBERPFAFFENHOFEN, MUNICH, DE</div>
+      </div>
+      <div class="tl-body">
+        Interfaced a <b>KUKA robot</b> with a Matlab toolbox. Designed and produced 3D-printed devices using CATIA V5.
+      </div>
+      <div class="tl-tags"><span>KUKA</span><span>Matlab</span><span>CATIA V5</span><span>Robotics</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- TRAINING / EDUCATION -->
+<section id="training" class="block">
+  <div class="section-head">
+    <span class="tag">[ 04 ]</span>
+    <h2 data-text="Training Program // Education">Training Program // Education</h2>
+    <span class="pipe">— certifications &amp; coursework</span>
+  </div>
+
+  <div class="timeline">
+    <div class="tl-item reveal">
+      <div class="tl-head">
+        <div class="tl-role">Engineering Diploma — Master's Degree</div>
+        <div class="tl-org">UPSSITECH — Université Toulouse III</div>
+        <div class="tl-meta">SEP 2020 — AUG 2023 · TOULOUSE, FR</div>
+      </div>
+      <div class="tl-body">
+        Specialization in <b>Robotic &amp; Interactive Systems</b>. Background in IT, robotics, and project management.
+      </div>
+    </div>
+
+    <div class="tl-item reveal">
+      <div class="tl-head">
+        <div class="tl-role">CPGE — PTSI / PT</div>
+        <div class="tl-org">Lycée Antoine Bourdelle</div>
+        <div class="tl-meta">SEP 2018 — JUN 2020 · MONTAUBAN, FR</div>
+      </div>
+      <div class="tl-body">
+        Two years of intensive prep (Classes Préparatoires aux Grandes Écoles) leading to engineering school admission.
+      </div>
+    </div>
+
+    <div class="tl-item reveal">
+      <div class="tl-head">
+        <div class="tl-role">Scientific Baccalauréat — Engineering Sciences</div>
+        <div class="tl-org">Antoine Bourdelle High School</div>
+        <div class="tl-meta">SEP 2015 — JUN 2018 · MONTAUBAN, FR</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SYSTEMS / SKILLS -->
+<section id="systems" class="block">
+  <div class="section-head">
+    <span class="tag">[ 05 ]</span>
+    <h2 data-text="Onboard Systems // Skills">Onboard Systems // Skills</h2>
+    <span class="pipe">— instrumentation panel</span>
+  </div>
+
+  <div class="sys-grid">
+    <div class="sys-card reveal">
+      <div class="sys-icon">PM</div>
+      <h4>Project Management</h4>
+      <ul>
+        <li>Agile / Scrum <span class="bar"><span style="width:95%"></span></span></li>
+        <li>JIRA &amp; Confluence <span class="bar"><span style="width:92%"></span></span></li>
+        <li>Consortium mgmt <span class="bar"><span style="width:88%"></span></span></li>
+        <li>Stakeholder comms <span class="bar"><span style="width:90%"></span></span></li>
+        <li>Risk &amp; planning <span class="bar"><span style="width:85%"></span></span></li>
+      </ul>
+    </div>
+
+    <div class="sys-card reveal">
+      <div class="sys-icon">BIZ</div>
+      <h4>Business &amp; Ops</h4>
+      <ul>
+        <li>Business development <span class="bar"><span style="width:82%"></span></span></li>
+        <li>Corporate finance <span class="bar"><span style="width:75%"></span></span></li>
+        <li>Law &amp; contracts <span class="bar"><span style="width:70%"></span></span></li>
+        <li>Marketing / comms <span class="bar"><span style="width:78%"></span></span></li>
+        <li>Hiring / HR ops <span class="bar"><span style="width:80%"></span></span></li>
+      </ul>
+    </div>
+
+    <div class="sys-card reveal">
+      <div class="sys-icon">&lt;/&gt;</div>
+      <h4>Programming</h4>
+      <ul>
+        <li>Python <span class="bar"><span style="width:90%"></span></span></li>
+        <li>Java <span class="bar"><span style="width:78%"></span></span></li>
+        <li>C / C++ <span class="bar"><span style="width:75%"></span></span></li>
+        <li>Matlab / Simulink <span class="bar"><span style="width:80%"></span></span></li>
+        <li>ROS / Processing <span class="bar"><span style="width:72%"></span></span></li>
+      </ul>
+    </div>
+
+    <div class="sys-card reveal">
+      <div class="sys-icon">AI</div>
+      <h4>AI &amp; Informatics</h4>
+      <ul>
+        <li>Machine Learning <span class="bar"><span style="width:80%"></span></span></li>
+        <li>Deep Learning <span class="bar"><span style="width:72%"></span></span></li>
+        <li>OOP &amp; UML <span class="bar"><span style="width:85%"></span></span></li>
+        <li>Arduino <span class="bar"><span style="width:78%"></span></span></li>
+      </ul>
+    </div>
+
+    <div class="sys-card reveal">
+      <div class="sys-icon">RBT</div>
+      <h4>Robotics</h4>
+      <ul>
+        <li>Robotic systems modeling <span class="bar"><span style="width:82%"></span></span></li>
+        <li>Image processing <span class="bar"><span style="width:76%"></span></span></li>
+        <li>Sound / signal processing <span class="bar"><span style="width:74%"></span></span></li>
+        <li>KUKA interfacing <span class="bar"><span style="width:80%"></span></span></li>
+        <li>CATIA V5 / 3D print <span class="bar"><span style="width:72%"></span></span></li>
+      </ul>
+    </div>
+
+    <div class="sys-card reveal">
+      <div class="sys-icon">LNG</div>
+      <h4>Languages</h4>
+      <ul>
+        <li>French — Native <span class="bar"><span style="width:100%"></span></span></li>
+        <li>English — Fluent <span class="bar"><span style="width:90%"></span></span></li>
+        <li>Spanish — Good <span class="bar"><span style="width:65%"></span></span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="block">
+  <div class="section-head">
+    <span class="tag">[ 06 ]</span>
+    <h2 data-text="Comms Link // Contact">Comms Link // Contact</h2>
+    <span class="pipe">— brief me</span>
+  </div>
+
+  <div class="comms-grid">
+    <div class="comm-card"><span class="lbl">Uplink — Email</span><span class="val"><a href="mailto:mb5760.mb@gmail.com">mb5760.mb@gmail.com</a></span></div>
+    <div class="comm-card"><span class="lbl">Voice Channel</span><span class="val"><a href="tel:+33788602729">+33 7 88 60 27 29</a></span></div>
+    <div class="comm-card"><span class="lbl">Network — LinkedIn</span><span class="val"><a href="https://www.linkedin.com/in/martial-bailly-23a1452" target="_blank" rel="noopener">/in/martial-bailly-23a1452</a></span></div>
+    <div class="comm-card"><span class="lbl">Base of Operations</span><span class="val">Athens · Heraklion, Greece</span></div>
+    <div class="comm-card"><span class="lbl">Nationality</span><span class="val">French · EU Citizen</span></div>
+    <div class="comm-card"><span class="lbl">Clearance</span><span class="val">Driving licence (B) · Travel-ready (10+ countries)</span></div>
+  </div>
+</section>
+
+<footer>
+  <div>© <span id="year"></span> MARTIAL BAILLY // MISSION DOSSIER v2.6</div>
+  <div><b>"I'm going to have to science the <span style="color:var(--mars);">sh*t</span> out of this." <span style="color:var(--ink-faint); font-weight:400; letter-spacing:0.18em;">— Mark Watney</span></b></div>
+  <div>BUILD: HERMES-VII / <span id="build">—</span></div>
+</footer>
+
+<!-- =====================================================
+     THREE.JS SCENE
+===================================================== -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ---------------- BOOT SEQUENCE ---------------- */
+(function(){try{
+  const lines = [
+    { t: "> INITIALIZING HERMES-VII MISSION CONTROL...", cls: "" },
+    { t: "> LOADING OPERATOR DOSSIER: BAILLY, M.", cls: "" },
+    { t: "> CHECKSUM: OK", cls: "boot-ok" },
+    { t: "> LINK: OHB HELLAS // HERAKLION ... ESTABLISHED", cls: "boot-ok" },
+    { t: "> ESA SENTINEL DATA FEED: NOMINAL", cls: "boot-ok" },
+    { t: "> TELEMETRY: SCRUM / JIRA / CONFLUENCE ONLINE", cls: "boot-ok" },
+    { t: "> COFFEE LEVELS: LOW. PROCEEDING ANYWAY.", cls: "boot-warn" },
+    { t: "> HANDING OFF TO MISSION DISPLAY...", cls: "" },
+  ];
+  const logEl = document.getElementById("bootLog");
+  const bar = document.getElementById("bootBar");
+  let i = 0, pct = 0;
+  function step() {
+    if (i < lines.length) {
+      const d = document.createElement("div");
+      d.className = "boot-line " + (lines[i].cls || "");
+      d.textContent = lines[i].t;
+      logEl.appendChild(d);
+      requestAnimationFrame(() => d.classList.add("in"));
+      i++;
+      pct = Math.min(100, Math.round((i / lines.length) * 100));
+      bar.style.width = pct + "%";
+      setTimeout(step, 240 + Math.random() * 160);
+    } else {
+      bar.style.width = "100%";
+      setTimeout(() => document.getElementById("boot").classList.add("hide"), 400);
+    }
+  }
+  setTimeout(step, 150);
+}catch(e){console.error("[boot]",e);}})();
+
+/* ---------------- TOP STATUS CLOCK / SOL ---------------- */
+(function(){try{
+  const clock = document.getElementById("clock");
+  const sol = document.getElementById("sol");
+  // Sol 0 = 2025-01-01 (OHB Hellas start). 1 Sol ~ 24h 39m 35s
+  const SOL_START = new Date("2025-01-01T00:00:00Z").getTime();
+  const SOL_SEC = 88775.244;
+  function tick() {
+    const now = new Date();
+    clock.textContent = now.toUTCString().split(" ")[4] + " UTC";
+    const solCount = Math.floor((now.getTime() - SOL_START) / 1000 / SOL_SEC);
+    sol.textContent = String(solCount).padStart(4, "0");
+  }
+  tick(); setInterval(tick, 1000);
+  document.getElementById("year").textContent = new Date().getFullYear();
+  document.getElementById("build").textContent = new Date().toISOString().slice(0,10).replace(/-/g,".");
+}catch(e){console.error("[clock]",e);}})();
+
+/* ---------------- THREE.JS: MARS + ASTRONAUT ---------------- */
+(function(){try{
+  const canvas = document.getElementById("scene");
+  if (!canvas || !window.THREE) return;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x140a06, 0.028);
+
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 400);
+  camera.position.set(0, 2.2, 9);
+
+  function resize() {
+    const w = canvas.clientWidth = canvas.offsetWidth;
+    const h = canvas.clientHeight = canvas.offsetHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  /* ---------- Starfield ---------- */
+  const starGeo = new THREE.BufferGeometry();
+  const starCount = 1400;
+  const pos = new Float32Array(starCount * 3);
+  const col = new Float32Array(starCount * 3);
+  for (let i=0; i<starCount; i++) {
+    const r = 120 + Math.random() * 60;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    pos[i*3+0] = r * Math.sin(phi) * Math.cos(theta);
+    pos[i*3+1] = r * Math.cos(phi) * 0.7 + 10;
+    pos[i*3+2] = r * Math.sin(phi) * Math.sin(theta);
+    const t = Math.random();
+    col[i*3+0] = 1.0;
+    col[i*3+1] = 0.9 - t*0.3;
+    col[i*3+2] = 0.8 - t*0.5;
+  }
+  starGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  starGeo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  const starMat = new THREE.PointsMaterial({ size: 0.6, vertexColors: true, transparent: true, opacity: 0.85, sizeAttenuation: true });
+  const stars = new THREE.Points(starGeo, starMat);
+  scene.add(stars);
+
+  /* ---------- Mars ground ---------- */
+  const groundGeo = new THREE.PlaneGeometry(220, 220, 120, 120);
+  // Hand-rolled noise
+  const p = groundGeo.attributes.position;
+  for (let i=0; i<p.count; i++) {
+    const x = p.getX(i), y = p.getY(i);
+    const h = Math.sin(x*0.22)*Math.cos(y*0.18)*0.35
+            + Math.sin(x*0.55+1.3)*Math.cos(y*0.42)*0.18
+            + (Math.random()-0.5)*0.08;
+    p.setZ(i, h);
+  }
+  p.needsUpdate = true;
+  groundGeo.computeVertexNormals();
+
+  // Gradient texture for Mars ground
+  function makeMarsTex() {
+    const c = document.createElement("canvas"); c.width = 512; c.height = 512;
+    const ctx = c.getContext("2d");
+    const g = ctx.createRadialGradient(256, 256, 0, 256, 256, 360);
+    g.addColorStop(0, "#a03512");
+    g.addColorStop(0.5, "#7a260e");
+    g.addColorStop(1, "#3a140a");
+    ctx.fillStyle = g; ctx.fillRect(0,0,512,512);
+    // speckle
+    for (let i=0;i<1800;i++){
+      ctx.fillStyle = `rgba(${120+Math.random()*80|0}, ${40+Math.random()*50|0}, ${20+Math.random()*30|0}, ${Math.random()*0.6})`;
+      const r = Math.random()*2.4+0.3;
+      ctx.beginPath(); ctx.arc(Math.random()*512, Math.random()*512, r, 0, Math.PI*2); ctx.fill();
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(6,6);
+    return t;
+  }
+  const groundMat = new THREE.MeshStandardMaterial({
+    color: 0xa24016, map: makeMarsTex(),
+    roughness: 0.98, metalness: 0.02
+  });
+  const ground = new THREE.Mesh(groundGeo, groundMat);
+  ground.rotation.x = -Math.PI/2;
+  ground.position.y = -1.2;
+  scene.add(ground);
+
+  /* ---------- Distant Mars ridge ---------- */
+  function makeRidge(distance, scaleY, color) {
+    const shape = new THREE.Shape();
+    const pts = 30;
+    shape.moveTo(-60, 0);
+    for (let i=0;i<=pts;i++){
+      const x = -60 + (120*i/pts);
+      const y = (Math.sin(i*0.7)*0.6 + Math.sin(i*0.3+1.2)*1.2 + Math.random()*0.3) * scaleY;
+      shape.lineTo(x, Math.max(0.1, y));
+    }
+    shape.lineTo(60, 0); shape.lineTo(-60, 0);
+    const geo = new THREE.ShapeGeometry(shape);
+    const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85 });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(0, -1.2, -distance);
+    return mesh;
+  }
+  scene.add(makeRidge(40, 5, 0x5a1e0a));
+  scene.add(makeRidge(28, 3.2, 0x7a280e));
+  scene.add(makeRidge(18, 2.0, 0x8e3010));
+
+  /* ---------- Distant sun (Mars looks small) ---------- */
+  const sunGeo = new THREE.SphereGeometry(2.6, 32, 32);
+  const sunMat = new THREE.MeshBasicMaterial({ color: 0xffa060 });
+  const sun = new THREE.Mesh(sunGeo, sunMat);
+  sun.position.set(-22, 8, -60);
+  scene.add(sun);
+  // sun halo
+  const haloGeo = new THREE.SphereGeometry(5, 32, 32);
+  const haloMat = new THREE.MeshBasicMaterial({ color: 0xff7a30, transparent: true, opacity: 0.22 });
+  const halo = new THREE.Mesh(haloGeo, haloMat);
+  halo.position.copy(sun.position);
+  scene.add(halo);
+
+  /* ---------- Rotating Mars planet (in sky) ---------- */
+  function makeMarsPlanetTex() {
+    const c = document.createElement("canvas"); c.width = 1024; c.height = 512;
+    const ctx = c.getContext("2d");
+    const g = ctx.createLinearGradient(0, 0, 0, 512);
+    g.addColorStop(0, "#c85425");
+    g.addColorStop(0.5, "#9a3812");
+    g.addColorStop(1, "#6d260e");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 1024, 512);
+    // polar caps
+    ctx.fillStyle = "rgba(255, 240, 220, 0.85)";
+    ctx.beginPath(); ctx.ellipse(512, 18, 380, 32, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(512, 494, 340, 28, 0, 0, Math.PI*2); ctx.fill();
+    // craters / dark patches
+    for (let i=0; i<220; i++) {
+      const r = 8 + Math.random() * 34;
+      const x = Math.random() * 1024, y = 40 + Math.random() * 432;
+      const rg = ctx.createRadialGradient(x, y, 0, x, y, r);
+      rg.addColorStop(0, `rgba(60, 22, 10, ${0.3 + Math.random()*0.4})`);
+      rg.addColorStop(1, "rgba(60, 22, 10, 0)");
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.fill();
+    }
+    // highlights
+    for (let i=0; i<100; i++) {
+      const r = 4 + Math.random() * 14;
+      const x = Math.random() * 1024, y = 40 + Math.random() * 432;
+      const rg = ctx.createRadialGradient(x, y, 0, x, y, r);
+      rg.addColorStop(0, `rgba(255, 160, 100, ${0.15 + Math.random()*0.2})`);
+      rg.addColorStop(1, "rgba(255, 160, 100, 0)");
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.fill();
+    }
+    return new THREE.CanvasTexture(c);
+  }
+  const marsPlanet = new THREE.Mesh(
+    new THREE.SphereGeometry(6, 64, 64),
+    new THREE.MeshStandardMaterial({
+      map: makeMarsPlanetTex(),
+      roughness: 0.95, metalness: 0.0,
+      emissive: 0x3a1408, emissiveIntensity: 0.25
+    })
+  );
+  marsPlanet.position.set(18, 14, -70);
+  scene.add(marsPlanet);
+  // planet atmospheric halo
+  const atmoMat = new THREE.MeshBasicMaterial({ color: 0xff7a40, transparent: true, opacity: 0.14, side: THREE.BackSide });
+  const atmo = new THREE.Mesh(new THREE.SphereGeometry(6.8, 48, 48), atmoMat);
+  atmo.position.copy(marsPlanet.position);
+  scene.add(atmo);
+
+  /* ---------- Lights ---------- */
+  const amb = new THREE.AmbientLight(0x553322, 0.6);
+  scene.add(amb);
+  const sunLight = new THREE.DirectionalLight(0xffb070, 1.2);
+  sunLight.position.set(-10, 6, -2);
+  scene.add(sunLight);
+  const rim = new THREE.DirectionalLight(0x5fa8ff, 0.35);
+  rim.position.set(6, 4, 3);
+  scene.add(rim);
+
+  /* ---------- Astronaut ---------- */
+  const astro = new THREE.Group();
+
+  const suitMat = new THREE.MeshStandardMaterial({ color: 0xeeeae0, roughness: 0.75, metalness: 0.05 });
+  const jointMat = new THREE.MeshStandardMaterial({ color: 0x222026, roughness: 0.9, metalness: 0.2 });
+  const accentMat = new THREE.MeshStandardMaterial({ color: 0xff6a2c, roughness: 0.6, metalness: 0.2, emissive: 0x4a1a05, emissiveIntensity: 0.3 });
+  const visorMat = new THREE.MeshStandardMaterial({ color: 0x0a0a18, roughness: 0.15, metalness: 0.9, emissive: 0x0a3a5a, emissiveIntensity: 0.3 });
+  const helmetMat = new THREE.MeshStandardMaterial({ color: 0xf3efe6, roughness: 0.3, metalness: 0.25 });
+
+  // Torso (r128 doesn't have CapsuleGeometry — use cylinder directly, don't probe with `new undefined`)
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.5, 1.2, 20), suitMat);
+  torso.position.y = 0.7;
+  astro.add(torso);
+
+  // Chest pack
+  const chest = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.35, 0.15), accentMat);
+  chest.position.set(0, 0.85, 0.48);
+  astro.add(chest);
+  // Chest blinking light
+  const chestLight = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 12), new THREE.MeshBasicMaterial({ color: 0xff3020 }));
+  chestLight.position.set(0.15, 0.95, 0.56);
+  astro.add(chestLight);
+
+  // Belly
+  const belly = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 16), suitMat);
+  belly.scale.set(1, 0.8, 1);
+  belly.position.y = 0.18;
+  astro.add(belly);
+
+  // Hips
+  const hips = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.3, 16), jointMat);
+  hips.position.y = -0.1;
+  astro.add(hips);
+
+  // Legs
+  function makeLeg(side) {
+    const leg = new THREE.Group();
+    const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.2, 0.7, 14), suitMat);
+    upper.position.y = -0.35; leg.add(upper);
+    const knee = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 14), jointMat);
+    knee.position.y = -0.68; leg.add(knee);
+    const lower = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.18, 0.75, 14), suitMat);
+    lower.position.y = -1.05; leg.add(lower);
+    const boot = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.45), jointMat);
+    boot.position.set(0, -1.45, 0.1); leg.add(boot);
+    leg.position.set(side * 0.24, -0.2, 0);
+    return leg;
+  }
+  const legL = makeLeg(-1); astro.add(legL);
+  const legR = makeLeg(1); astro.add(legR);
+
+  // Arms (groups for animation)
+  function makeArm(side) {
+    const arm = new THREE.Group();
+    const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 14), jointMat);
+    arm.add(shoulder);
+    const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.55, 12), suitMat);
+    upper.position.y = -0.3; arm.add(upper);
+    const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 12), jointMat);
+    elbow.position.y = -0.55; arm.add(elbow);
+    const lower = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.13, 0.5, 12), suitMat);
+    lower.position.y = -0.82; arm.add(lower);
+    const glove = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 14), jointMat);
+    glove.position.y = -1.1; arm.add(glove);
+    arm.position.set(side * 0.62, 1.1, 0);
+    return arm;
+  }
+  const armL = makeArm(-1); astro.add(armL);
+  const armR = makeArm(1); astro.add(armR);
+
+  // Neck
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.15, 12), jointMat);
+  neck.position.y = 1.4;
+  astro.add(neck);
+
+  // Helmet
+  const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.5, 32, 32), helmetMat);
+  helmet.position.y = 1.72;
+  astro.add(helmet);
+
+  // Visor
+  const visor = new THREE.Mesh(new THREE.SphereGeometry(0.44, 32, 32, Math.PI*0.2, Math.PI*0.6, Math.PI*0.25, Math.PI*0.55), visorMat);
+  visor.position.set(0, 1.72, 0.05);
+  visor.rotation.y = 0;
+  astro.add(visor);
+
+  // Helmet rim
+  const rimRing = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.04, 10, 40), accentMat);
+  rimRing.position.y = 1.42;
+  rimRing.rotation.x = Math.PI/2;
+  astro.add(rimRing);
+
+  // Helmet light (top)
+  const topLight = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.1, 12), accentMat);
+  topLight.position.set(0, 2.2, 0.05);
+  astro.add(topLight);
+  const spotLight = new THREE.PointLight(0xffd5a0, 0.8, 4);
+  spotLight.position.set(0, 2.2, 0.4);
+  astro.add(spotLight);
+
+  // Backpack — dedicated material with polygonOffset to eliminate z-fighting with the torso
+  // and positioned fully behind the torso cylinder (radius 0.55) so no surface interpenetration
+  const packMat = new THREE.MeshStandardMaterial({
+    color: 0x222026, roughness: 0.9, metalness: 0.2,
+    polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1
+  });
+  const pack = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.95, 0.3), packMat);
+  pack.position.set(0, 0.82, -0.72);
+  astro.add(pack);
+  const packAntenna = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.55, 8), accentMat);
+  packAntenna.position.set(0.22, 1.45, -0.82);
+  astro.add(packAntenna);
+  const packBlink = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 10), new THREE.MeshBasicMaterial({ color: 0x6effb1 }));
+  packBlink.position.set(0.22, 1.73, -0.82);
+  astro.add(packBlink);
+
+  // Flag patch (orange stripe)
+  const patch = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.08, 0.02), accentMat);
+  patch.position.set(-0.28, 1.0, 0.46);
+  astro.add(patch);
+
+  // Ground shadow (fake)
+  const shadowMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35 });
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.9, 24), shadowMat);
+  shadow.rotation.x = -Math.PI/2;
+  shadow.position.y = -1.18;
+  astro.add(shadow);
+
+  astro.position.set(0, -0.2, 0);
+  astro.rotation.y = -0.22;
+  scene.add(astro);
+
+  /* ---------- Floating flag/antenna behind astronaut ---------- */
+  const flagPole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 2.4, 8), accentMat);
+  flagPole.position.set(-1.8, 0.0, -0.4);
+  scene.add(flagPole);
+  const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.45), new THREE.MeshBasicMaterial({ color: 0xff6a2c, side: THREE.DoubleSide }));
+  flag.position.set(-1.4, 0.9, -0.4);
+  scene.add(flag);
+
+  /* ---------- Data beacons (collect in control mode) ---------- */
+  const BEACONS = [
+    { x:  5.5, z: -2.0, name: "SIGNAL ALPHA" },
+    { x: -4.0, z:  3.5, name: "CORE SAMPLE β" },
+    { x:  3.2, z:  5.5, name: "RELAY γ" },
+    { x: -6.0, z: -4.5, name: "FRAGMENT δ" },
+    { x:  7.0, z:  3.0, name: "DATA CACHE ε" },
+  ];
+  const beaconGroup = new THREE.Group();
+  scene.add(beaconGroup);
+  const beacons = BEACONS.map((b, i) => {
+    const g = new THREE.Group();
+    const baseMat = new THREE.MeshStandardMaterial({ color: 0xff6a2c, emissive: 0xff3a10, emissiveIntensity: 0.6, roughness: 0.5 });
+    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, 0.9, 10), baseMat);
+    pillar.position.y = -0.75;
+    g.add(pillar);
+    const orbMat = new THREE.MeshBasicMaterial({ color: 0xffb070, transparent: true, opacity: 0.95 });
+    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 16), orbMat);
+    orb.position.y = -0.2;
+    g.add(orb);
+    const haloMat = new THREE.MeshBasicMaterial({ color: 0xff6a2c, transparent: true, opacity: 0.22, side: THREE.BackSide });
+    const halo2 = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 16), haloMat);
+    halo2.position.y = -0.2;
+    g.add(halo2);
+    const light = new THREE.PointLight(0xff7a30, 0.9, 4);
+    light.position.y = -0.2;
+    g.add(light);
+    g.position.set(b.x, 0, b.z);
+    g.userData = { collected: false, name: b.name, orb, halo: halo2, light, pillar };
+    beaconGroup.add(g);
+    return g;
+  });
+
+  /* ---------- Control state ---------- */
+  const ctrl = {
+    active: false,
+    keys: { up:false, down:false, left:false, right:false },
+    vx: 0, vz: 0,
+    heading: astro.rotation.y,
+    walkPhase: 0,
+    collected: 0,
+    total: BEACONS.length,
+    zone: 9.5, // half-side of walkable square
+  };
+  const hudEl = document.getElementById("ctrlHud");
+  const btnEl = document.getElementById("ctrlBtn");
+  const btnLabel = document.getElementById("ctrlBtnLabel");
+  const countEl = document.getElementById("ctrlCount");
+  const totalEl = document.getElementById("ctrlTotal");
+  const barEl = document.getElementById("ctrlBar");
+  const missionEl = document.getElementById("ctrlMission");
+  const toastEl = document.getElementById("ctrlToast");
+  if (totalEl) totalEl.textContent = ctrl.total;
+
+  let toastTimer = null;
+  function showToast(html, ms=2000) {
+    if (!toastEl) return;
+    toastEl.innerHTML = html;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), ms);
+  }
+
+  function updateHud() {
+    if (!countEl) return;
+    countEl.textContent = ctrl.collected;
+    if (barEl) barEl.style.width = (ctrl.collected / ctrl.total * 100) + "%";
+    if (missionEl) missionEl.textContent = ctrl.collected >= ctrl.total ? "COMPLETE" : "ROAM";
+  }
+
+  function setControl(on) {
+    ctrl.active = on;
+    if (hudEl) hudEl.classList.toggle("on", on);
+    if (btnEl) btnEl.classList.toggle("on", on);
+    if (btnLabel) btnLabel.textContent = on ? "Release Control // ESC" : "Take Control";
+    if (on) {
+      showToast("// CONTROL LINK ESTABLISHED<span class='big'>OPERATOR-01 ONLINE</span>", 1800);
+    } else {
+      ctrl.keys.up = ctrl.keys.down = ctrl.keys.left = ctrl.keys.right = false;
+    }
+  }
+
+  if (btnEl) btnEl.addEventListener("click", (e) => { e.preventDefault(); setControl(!ctrl.active); });
+
+  const keyMap = {
+    "ArrowUp":"up",
+    "ArrowDown":"down",
+    "ArrowLeft":"left",
+    "ArrowRight":"right",
+  };
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && ctrl.active) { setControl(false); return; }
+    if (!ctrl.active) return;
+    const k = keyMap[e.key];
+    if (k) { ctrl.keys[k] = true; e.preventDefault(); }
+  });
+  window.addEventListener("keyup", (e) => {
+    const k = keyMap[e.key];
+    if (k) { ctrl.keys[k] = false; }
+  });
+
+  /* ---------- Mouse parallax ---------- */
+  const m = { x: 0, y: 0, tx: 0, ty: 0 };
+  window.addEventListener("pointermove", (e) => {
+    m.tx = (e.clientX / window.innerWidth - 0.5) * 2;
+    m.ty = (e.clientY / window.innerHeight - 0.5) * 2;
+  });
+
+  /* ---------- Animate ---------- */
+  let t0 = performance.now();
+  let lastT = t0;
+  function animate() {
+    const now = performance.now();
+    const t = (now - t0) / 1000;
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+
+    // parallax target
+    m.x += (m.tx - m.x) * 0.04;
+    m.y += (m.ty - m.y) * 0.04;
+
+    if (ctrl.active) {
+      // --- Manual movement ---
+      let ix = 0, iz = 0;
+      if (ctrl.keys.up) iz -= 1;
+      if (ctrl.keys.down) iz += 1;
+      if (ctrl.keys.left) ix -= 1;
+      if (ctrl.keys.right) ix += 1;
+      const mag = Math.hypot(ix, iz) || 1;
+      const SPEED = 3.4;
+      const targetVx = (ix / mag) * (ix||iz ? SPEED : 0);
+      const targetVz = (iz / mag) * (ix||iz ? SPEED : 0);
+      // smooth
+      ctrl.vx += (targetVx - ctrl.vx) * Math.min(1, dt * 6);
+      ctrl.vz += (targetVz - ctrl.vz) * Math.min(1, dt * 6);
+
+      astro.position.x += ctrl.vx * dt;
+      astro.position.z += ctrl.vz * dt;
+      // clamp to walkable zone
+      astro.position.x = Math.max(-ctrl.zone, Math.min(ctrl.zone, astro.position.x));
+      astro.position.z = Math.max(-ctrl.zone, Math.min(ctrl.zone, astro.position.z));
+
+      // facing
+      if (ix || iz) {
+        const target = Math.atan2(ctrl.vx, ctrl.vz) + Math.PI;
+        // shortest-arc interpolation
+        let d = target - ctrl.heading;
+        while (d > Math.PI) d -= Math.PI*2;
+        while (d < -Math.PI) d += Math.PI*2;
+        ctrl.heading += d * Math.min(1, dt * 8);
+      }
+      astro.rotation.y = ctrl.heading;
+
+      // walk cycle
+      const speedMag = Math.hypot(ctrl.vx, ctrl.vz);
+      ctrl.walkPhase += dt * speedMag * 2.2;
+      const sw = Math.sin(ctrl.walkPhase);
+      const cw = Math.cos(ctrl.walkPhase);
+      legL.rotation.x = sw * 0.7 * Math.min(1, speedMag/SPEED);
+      legR.rotation.x = -sw * 0.7 * Math.min(1, speedMag/SPEED);
+      armL.rotation.x = -sw * 0.6 * Math.min(1, speedMag/SPEED);
+      armR.rotation.x = sw * 0.6 * Math.min(1, speedMag/SPEED);
+      armL.rotation.z = 0.22;
+      armR.rotation.z = -0.22;
+      // bob
+      astro.position.y = -0.2 + Math.abs(sw) * 0.07 * Math.min(1, speedMag/SPEED);
+
+      // chase camera
+      const camTargetX = astro.position.x * 0.4 + m.x * 0.4;
+      const camTargetZ = 6 + astro.position.z * 0.25;
+      const camTargetY = 2.2 + m.y * -0.25;
+      camera.position.x += (camTargetX - camera.position.x) * Math.min(1, dt * 3);
+      camera.position.y += (camTargetY - camera.position.y) * Math.min(1, dt * 3);
+      camera.position.z += (camTargetZ - camera.position.z) * Math.min(1, dt * 3);
+      camera.lookAt(astro.position.x * 0.6, 0.8, astro.position.z * 0.4);
+
+      // --- Beacon collision / pulse ---
+      beacons.forEach((g) => {
+        const ud = g.userData;
+        if (ud.collected) return;
+        const dx = g.position.x - astro.position.x;
+        const dz = g.position.z - astro.position.z;
+        const d2 = dx*dx + dz*dz;
+        // bob the orb
+        ud.orb.position.y = -0.2 + Math.sin(t*3 + g.position.x) * 0.12;
+        ud.halo.scale.setScalar(1 + Math.sin(t*2 + g.position.z)*0.15);
+        if (d2 < 1.1*1.1) {
+          ud.collected = true;
+          g.visible = false;
+          ctrl.collected++;
+          updateHud();
+          showToast("// SIGNAL ACQUIRED<span class='big'>" + ud.name + "</span>", 1500);
+          if (ctrl.collected >= ctrl.total) {
+            setTimeout(() => showToast("// ALL SIGNALS RECOVERED<span class='big'>MISSION COMPLETE</span>", 3200), 600);
+          }
+        }
+      });
+    } else {
+      // --- Idle parallax + float (original behavior) ---
+      camera.position.x += (m.x * 0.6 - camera.position.x) * 0.06;
+      camera.position.y += ((2.2 + m.y * -0.3) - camera.position.y) * 0.06;
+      camera.position.z += (6 - camera.position.z) * 0.06;
+      camera.lookAt(0, 0.8, 0);
+
+      // Slowly drift astronaut back toward origin + idle float
+      astro.position.x += (0 - astro.position.x) * 0.02;
+      astro.position.z += (0 - astro.position.z) * 0.02;
+      astro.position.y = -0.2 + Math.sin(t*0.8) * 0.05;
+      // Ease heading back to showcase angle
+      let d = -0.22 - ctrl.heading;
+      while (d > Math.PI) d -= Math.PI*2;
+      while (d < -Math.PI) d += Math.PI*2;
+      ctrl.heading += d * 0.03;
+      astro.rotation.y = ctrl.heading + Math.sin(t*0.35) * 0.12;
+
+      // arms sway
+      armL.rotation.x = Math.sin(t*0.9) * 0.12;
+      armR.rotation.x = Math.sin(t*0.9 + Math.PI) * 0.12;
+      armR.rotation.z = -0.35 + Math.sin(t*1.1) * 0.08;
+      armL.rotation.z = 0.35 - Math.sin(t*1.1) * 0.08;
+      legL.rotation.x *= 0.85;
+      legR.rotation.x *= 0.85;
+    }
+
+    // chest light blink
+    chestLight.visible = Math.sin(t*3.2) > 0;
+    packBlink.visible = Math.sin(t*1.6 + 1) > 0;
+
+    // stars slow drift
+    stars.rotation.y = t * 0.01;
+
+    // flag flutter
+    flag.rotation.y = Math.sin(t*2.0) * 0.3;
+
+    // Mars planet rotating
+    marsPlanet.rotation.y = t * 0.05;
+    marsPlanet.position.y = 14 + Math.sin(t * 0.15) * 0.4;
+
+    // sun halo breathing
+    halo.scale.setScalar(1 + Math.sin(t * 0.8) * 0.05);
+
+    renderer.render(scene, camera);
+    requestAnimationFrame(animate);
+  }
+  animate();
+}catch(e){console.error("[three]",e);}})();
+
+/* ---------------- REVEAL ON SCROLL ---------------- */
+(function(){try{
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+  // Side nav active
+  const navLinks = document.querySelectorAll(".sidenav a");
+  const sections = Array.from(navLinks).map(a => document.querySelector(a.getAttribute("href")));
+  const navIO = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        navLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id));
+      }
+    });
+  }, { threshold: 0.35 });
+  sections.forEach(s => s && navIO.observe(s));
+}catch(e){console.error("[reveal]",e);}})();
+
+/* ---------------- DYNAMIC POLISH: TYPEWRITER / STATS / GLITCH ---------------- */
+(function(){try{
+  // --- Typewriter for hero name ---
+  const l1 = document.getElementById("heroLine1");
+  const l2 = document.getElementById("heroLine2");
+  if (l1 && l2) {
+    const w1 = "Martial", w2 = "Bailly";
+    l1.textContent = ""; l2.textContent = "";
+    const cursor = document.createElement("span");
+    cursor.className = "type-cursor";
+    l1.appendChild(cursor);
+    let i = 0, line = 1;
+    function step() {
+      if (line === 1) {
+        if (i < w1.length) { cursor.insertAdjacentText("beforebegin", w1[i]); i++; setTimeout(step, 85); }
+        else { line = 2; i = 0; l2.appendChild(cursor); setTimeout(step, 220); }
+      } else if (line === 2) {
+        if (i < w2.length) { cursor.insertAdjacentText("beforebegin", w2[i]); i++; setTimeout(step, 85); }
+        else { /* done — leave cursor blinking */ }
+      }
+    }
+    setTimeout(step, 900); // wait for boot screen to fade
+  }
+
+  // --- Stats counters (never show bare "0" — initial text preserved) ---
+  const counters = document.querySelectorAll("[data-count-to]");
+  const animateCounter = (el) => {
+    if (el.dataset.animated === "1") return;
+    el.dataset.animated = "1";
+    const target = parseInt(el.getAttribute("data-count-to"), 10);
+    const suffix = el.getAttribute("data-suffix") || "";
+    const dur = 1400 + Math.random() * 400;
+    const t0 = performance.now();
+    (function tick(now) {
+      const p = Math.min(1, (now - t0) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * eased) + suffix;
+      if (p < 1) requestAnimationFrame(tick);
+    })(t0);
+  };
+  const cIO = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { animateCounter(e.target); cIO.unobserve(e.target); } });
+  }, { threshold: 0.25 });
+  counters.forEach(el => cIO.observe(el));
+  // Safety: any counter still showing initial after 4s — animate anyway
+  setTimeout(() => counters.forEach(el => animateCounter(el)), 4000);
+
+  // --- Safety net: force all reveal elements visible after 3s ---
+  setTimeout(() => document.querySelectorAll(".reveal:not(.in)").forEach(el => el.classList.add("in")), 3000);
+
+  // --- Randomized glitch pulses on section headings ---
+  const heads = document.querySelectorAll(".section-head h2[data-text]");
+  function pulseGlitch() {
+    heads.forEach(h => {
+      if (Math.random() < 0.4) {
+        h.classList.add("glitch");
+        setTimeout(() => h.classList.remove("glitch"), 400 + Math.random() * 600);
+      }
+    });
+    setTimeout(pulseGlitch, 3500 + Math.random() * 4500);
+  }
+  setTimeout(pulseGlitch, 2500);
+}catch(e){console.error("[polish]",e);}})();
+
+/* ---------------- HERMES AI CHAT (rule-based) ---------------- */
+(function(){try{
+  const log = document.getElementById("chatLog");
+  const form = document.getElementById("chatForm");
+  const input = document.getElementById("chatInput");
+  const quick = document.getElementById("quickList");
+
+  // Knowledge base (self-contained; no API). Patterns -> responses.
+  const KB = [
+    {
+      id: "greet",
+      patterns: [/^\s*(hi|hello|hey|yo|salut|bonjour|hola|γεια)\b/i],
+      reply: () => "Channel open. HERMES-VII online. I'm the AI interface to Martial Bailly's mission dossier — Project Management Officer at OHB Hellas. Ask whatever you want. Try: \"What does a PMO actually do?\" or \"Tell me about OHB Hellas\"."
+    },
+    {
+      id: "who",
+      patterns: [/who\s*(are|r)\s*you/i, /tell me about (you|yourself|martial)/i, /about you/i, /intro/i, /brief/i],
+      reply: () => [
+        "I'm Martial Bailly — 25 y/o French engineer turned Project Management Officer.",
+        "",
+        "Right now I'm at OHB Hellas, building the company's new branch in Heraklion, Crete. On paper it says 'PMO'. In practice I run contracts, hire the team, reshape processes into Scrum, manage a Sentinel-class ESA mission focused on on-board processing, and drive BD across three domains: on-board HPC, advanced manufacturing, satellite & ground stations.",
+        "",
+        "I was trained as a robotics & interactive-systems engineer (UPSSITECH, Toulouse), did CPGE before that. I've shipped under SCRUM at Agreenculture and consulted on Airbus programs via MIGSO-PCUBED. I like the hard problems — space missions, unforgiving timelines, messy consortia — and I like solving them with a steady, engineered process."
+      ].join("\n")
+    },
+    {
+      id: "current",
+      patterns: [/current (role|job|position|gig)/i, /what (do|r) you do/i, /ohb\s*hellas/i, /heraklion/i, /where (do|r) you work/i],
+      reply: () => [
+        "Current mission: Project Management Officer @ OHB Hellas — since January 2025, based between Athens and Heraklion.",
+        "",
+        "• Stood up OHB Hellas' new branch in Heraklion, Crete — day-to-day ops, contracts, partner relationships, people management.",
+        "• Project management on an ESA Sentinel-class mission focused on on-board processing.",
+        "• Reshaped the whole org: implemented Scrum, rolled out JIRA + Confluence, designed a new progress-report scheme for all employees.",
+        "• Business Development across three domains — On-board HPC, Advanced Manufacturing, Satellite & Ground Stations.",
+        "• Talent acquisition and external communications.",
+        "",
+        "Short version: I'm the person making a new space-industry branch actually run."
+      ].join("\n")
+    },
+    {
+      id: "pmo-what",
+      patterns: [/what (does|is) (a )?pmo/i, /project management (officer|role)/i, /what.*project manag/i, /your (pm|project management) style/i, /style/i, /how (do|would) you manage/i],
+      reply: () => [
+        "A PMO, the way I run it:",
+        "",
+        "1. Lock the scope. Nothing ships if the mission objective is fuzzy. I force the conversation — customer, partners, engineering — until it's one sentence everyone agrees on.",
+        "2. Make progress visible. JIRA + Confluence, clean backlogs, weekly progress reports. If leadership can't see the delta in 30 seconds, I failed.",
+        "3. Scrum, but useful. Stand-ups are short, retros are honest, sprint goals are outcomes not tickets.",
+        "4. Own the consortium. ESA / CNES / industrial partners — someone has to keep the contract, the calendar and the interfaces aligned. That's me.",
+        "5. Engineer-literate. Robotics + AI training means I can actually talk to the team on technical risk — on-board HPC, signal processing, ROS. I don't slow them down.",
+        "6. People first. Hiring the team, running comms, being the escalation target. Calm in the loop."
+      ].join("\n")
+    },
+    {
+      id: "experience",
+      patterns: [/experience/i, /work history/i, /career/i, /previous (jobs|roles)/i, /resume/i, /cv/i, /mission log/i],
+      reply: () => [
+        "Mission log (most recent first):",
+        "",
+        "• OHB Hellas — Project Management Officer — Jan 2025 → now, Heraklion & Athens (GR). ESA Sentinel-class, Scrum rollout, BD, hiring.",
+        "• Agreenculture — PMO — Oct 2023 → Apr 2024, Toulouse. Consortium mgmt, financing with CNES & ESA, field engineering.",
+        "• MIGSO-PCUBED — PMO / Airbus consultant — Sep–Oct 2023, Toulouse. BLL-WB Customer Line Support Functions.",
+        "• Agreenculture — End-of-study PMO internship — Mar → Aug 2023. ESA NAVISP project management.",
+        "• OHB System AG — Engineering intern — Apr → Jul 2022, Oberpfaffenhofen (Munich). KUKA robot interfacing via Matlab, CATIA V5, 3D printing.",
+        "",
+        "Pattern: space / aerospace / robotics + project management. I keep coming back to these, on purpose."
+      ].join("\n")
+    },
+    {
+      id: "ohb",
+      patterns: [/ohb/i, /why ohb/i, /space (industry|sector|company)/i],
+      reply: () => [
+        "OHB is one of Europe's serious space primes (Bremen-headquartered). I first worked with them during my second-year engineering internship at OHB System AG in Oberpfaffenhofen, Munich (2022) — KUKA robotics + Matlab integration.",
+        "",
+        "In 2025 I came back to the group to help launch OHB Hellas' Heraklion branch. Greece is growing fast in the space sector, and being able to build a team, a process and a portfolio from a blank page is the kind of problem I want on my CV."
+      ].join("\n")
+    },
+    {
+      id: "esa",
+      patterns: [/esa/i, /sentinel/i, /cnes/i, /navisp/i, /satellite/i, /on[- ]?board (hpc|processing)/i, /space mission/i],
+      reply: () => [
+        "Space credentials:",
+        "• Current: PM on an ESA Sentinel-class mission with onboard-processing tasks.",
+        "• Past: ESA NAVISP project management at Agreenculture during my end-of-study internship + ongoing consortium work with CNES and ESA.",
+        "• Business development today focuses on on-board High-Performance Computing, Advanced Manufacturing, and Satellite & Ground Stations."
+      ].join("\n")
+    },
+    {
+      id: "education",
+      patterns: [/education/i, /study/i, /degree/i, /school/i, /upssitech/i, /university/i, /master/i, /diploma/i, /training/i],
+      reply: () => [
+        "Training program:",
+        "• Engineering Diploma (Master's) — UPSSITECH, Université Toulouse III — 2020–2023. Specialization: Robotic & Interactive Systems. Strong backbone in IT, robotics and project management.",
+        "• CPGE — PTSI/PT — Lycée Antoine Bourdelle, Montauban — 2018–2020. Two years of French prépa, the door into engineering school.",
+        "• Scientific Baccalauréat — Engineering Sciences — Lycée Antoine Bourdelle — 2015–2018."
+      ].join("\n")
+    },
+    {
+      id: "skills-prog",
+      patterns: [/(programming|coding|languages?).*\b(python|java|c\+\+|matlab|simulink|code)\b/i, /tech (skills|stack)/i, /program/i, /python|java|c\+\+|matlab|simulink|ros|arduino|catia/i, /engineer/i],
+      reply: () => [
+        "Engineering stack:",
+        "• Languages: Python, Java, C, C++, Matlab, Simulink, Processing, ROS.",
+        "• AI / informatics: machine learning, deep learning, object-oriented programming, UML, Arduino.",
+        "• Robotics: modeling of robotic & automatic systems; image, sound and signal processing; KUKA interfacing; CATIA V5; 3D printing.",
+        "",
+        "I don't write production code as my day job anymore — but I read the code, I talk to the engineers on their terms, and I can prototype when a meeting isn't moving a problem."
+      ].join("\n")
+    },
+    {
+      id: "skills-pm",
+      patterns: [/scrum|agile|jira|confluence|kanban|sprint/i, /(management|pm) (skills|toolkit)/i, /tools/i],
+      reply: () => [
+        "PM toolkit:",
+        "• Methodology: Agile / Scrum (day-to-day), adaptable to waterfall when the contract demands it.",
+        "• Tools: JIRA, Confluence, MS Project-class planning, progress-report frameworks I've designed myself.",
+        "• Domains: consortium management (ESA / CNES / industrial partners), risk, contracts, financing.",
+        "• Transversal: corporate finance, law basics, business strategy, marketing, human management."
+      ].join("\n")
+    },
+    {
+      id: "languages-spoken",
+      patterns: [/spoken lang/i, /french|english|spanish|language/i, /multilingual/i, /parl/i, /habl/i],
+      reply: () => "Languages: French (native), English (fluent — daily business + technical), Spanish (solid working level). I've lived, studied or worked across 10+ countries, so I'm used to multi-cultural teams and consortia."
+    },
+    {
+      id: "leadership",
+      patterns: [/leader|leadership|manage people|team lead|soft skill/i],
+      reply: () => [
+        "Leadership isn't a slide in a deck; it's what the team says when I'm not in the room.",
+        "",
+        "• Studies, sport, music — I've led teams in all three. I play trombone in an orchestra, which is basically real-time distributed systems with more feelings.",
+        "• At OHB Hellas, I run hiring, external comms, and day-to-day ops of a new branch. The team is small, eyes are on us, mistakes are loud. That's the job.",
+        "• Style: direct, calm, curious. I don't manage by pressure, I manage by clarity."
+      ].join("\n")
+    },
+    {
+      id: "hire",
+      patterns: [/why (should|would).*hire/i, /why you/i, /what.*unique/i, /what.*different/i, /differentiator/i, /superpower/i, /why.*mission/i, /why on (the|your) mission/i],
+      reply: () => [
+        "Three reasons to want me on the mission — not the other way around:",
+        "",
+        "1. Engineer by training, PM by craft. Robotics + AI degree, then years running Scrum on ESA/CNES programs. I don't translate between tech and business — I am the bridge.",
+        "2. I build from zero. Stood up OHB Hellas' Heraklion branch from a blank page — contracts, team, process, BD. Give me a hard deadline and the machine is moving inside a week.",
+        "3. I pick missions, not jobs. Sentinel-class satellites, on-board HPC, multi-country consortia. If the mission is easy, I'm the wrong operator."
+      ].join("\n")
+    },
+    {
+      id: "available",
+      patterns: [/available|availability|open to|looking for|hire you|hiring/i, /new (role|opportunity|gig|job)/i, /can we (talk|chat|meet)/i, /pull (you|him) out/i, /leave.*ohb/i, /recruit/i],
+      reply: () => [
+        "Depends on the mission. I'm running OHB Hellas' Heraklion build-out — that's not something I walk away from casually.",
+        "",
+        "What gets my attention: serious programs in space, aerospace, robotics or deep-tech, where scope and ambition are actually real. Think ESA/NASA-class, onboard processing, autonomy, hard physical systems.",
+        "",
+        "How to make it happen: send a real brief — the mission, the stakes, the team — to mb5760.mb@gmail.com. Generic outreach I skim."
+      ].join("\n")
+    },
+    {
+      id: "contact",
+      patterns: [/contact|reach|email|linkedin|phone|call/i],
+      reply: () => [
+        "Comms link:",
+        "• Email: mb5760.mb@gmail.com",
+        "• Phone: +33 7 88 60 27 29",
+        "• LinkedIn: linkedin.com/in/martial-bailly-23a1452",
+        "• Base: Athens & Heraklion, Greece."
+      ].join("\n")
+    },
+    {
+      id: "location",
+      patterns: [/where (do|r) you live/i, /base|location|city|country|greece|athens|crete/i],
+      reply: () => "Based between Athens and Heraklion, Crete. French citizen, EU passport, driving licence (B), travel-ready — 10+ countries across Europe already."
+    },
+    {
+      id: "travel",
+      patterns: [/travel|countries|abroad|relocate|international/i],
+      reply: () => "10+ countries so far: England, Spain, Italy, Switzerland, Germany, Ireland, Belgium, Luxembourg, Netherlands, Poland, Czech Republic, Greece. I'm comfortable relocating for the right mission — I did it for OHB Hellas."
+    },
+    {
+      id: "achievement",
+      patterns: [/biggest (achievement|win|accomplish)|proud(est)?|best project|greatest/i],
+      reply: () => [
+        "The thing I'm most proud of so far: taking OHB Hellas from an idea-on-a-page in Heraklion to a functioning branch — contracts signed, team hired, Scrum running, ESA Sentinel-class work underway. No playbook, no inherited process. Built.",
+        "",
+        "Close second: getting through CPGE (French prépa) and UPSSITECH. Two different kinds of hard — one about endurance, one about application."
+      ].join("\n")
+    },
+    {
+      id: "weakness",
+      patterns: [/weakness|weak spot|flaw|bad at|struggle/i],
+      reply: () => "I care too much about process elegance. Given free rein I'll optimize a workflow past the point of ROI. I've learned to time-box it — if the current rough version ships the mission, the rework waits for v2."
+    },
+    {
+      id: "hobbies",
+      patterns: [/hobby|hobbies|interest|fun|outside of work|free time|personal/i, /sport|football|f1|formula 1|nba|music|trombone|orchestra/i],
+      reply: () => [
+        "Outside the mission:",
+        "• Sport: football, Formula 1, NBA — spectator-grade obsession, player-grade pickup games.",
+        "• Music: trombone in an orchestra. Ensemble playing is an underrated project-management school.",
+        "• Travel: 10+ countries and counting."
+      ].join("\n")
+    },
+    {
+      id: "robotics",
+      patterns: [/robot|kuka|ros|cad|catia|3d print/i],
+      reply: () => "My engineering specialization is robotic and interactive systems. In 2022 at OHB System AG (Munich) I interfaced a KUKA industrial robot with a Matlab-based toolbox and produced 3D-printed mechanical parts using CATIA V5. I'm comfortable reviewing robotics and space-robotics engineering work — I won't bluff it."
+    },
+    {
+      id: "ai",
+      patterns: [/\b(ai|machine learning|deep learning|ml|dl|neural)\b/i],
+      reply: () => "Formal training in machine learning and deep learning (UPSSITECH engineering curriculum). I've used it in academic / project settings; today I mostly use that background to manage teams shipping on-board processing and AI-adjacent space payloads."
+    },
+    {
+      id: "nationality",
+      patterns: [/nationality|french|citizenship|passport|eu citizen/i],
+      reply: () => "French citizen, EU passport, driving licence (B). Working legally across the EU without sponsorship."
+    },
+    {
+      id: "salary",
+      patterns: [/salary|compensation|pay|expected (salary|comp)|rate/i],
+      reply: () => "Not something I'll discuss with a chatbot. Ping the real me: mb5760.mb@gmail.com — happy to have that conversation with context."
+    },
+    {
+      id: "age",
+      patterns: [/age|how old|born|birthday/i],
+      reply: () => "25. Born 10 April 2000."
+    },
+    {
+      id: "personal-philosophy",
+      patterns: [/philosophy|motto|value|principle|belief/i],
+      reply: () => "\"Work the problem.\" Andy Weir wrote it in The Martian; I use it daily. When a program goes sideways — schedule, tech, politics — panic doesn't move the delta. Decomposing the problem does."
+    },
+    {
+      id: "help",
+      patterns: [/help|what can i ask|menu|options|prompts?/i],
+      reply: () => [
+        "Try these:",
+        "• \"Who are you?\"  /  \"Tell me about yourself\"",
+        "• \"What does a PMO actually do?\"  /  \"Your PM style?\"",
+        "• \"Tell me about OHB Hellas\"  /  \"ESA / Sentinel work?\"",
+        "• \"Experience\"  /  \"Education\"  /  \"Skills\"",
+        "• \"Why should we hire you?\"  /  \"Are you available?\"",
+        "• \"Hobbies?\"  /  \"Travel?\"  /  \"Languages?\""
+      ].join("\n")
+    },
+    {
+      id: "thanks",
+      patterns: [/thanks|thank you|merci|gracias|ευχαριστ/i],
+      reply: () => "Anytime. Channel stays open — I'm here."
+    },
+    {
+      id: "bye",
+      patterns: [/bye|goodbye|later|au revoir|adios|γεια σου|αντιο/i],
+      reply: () => "Safe travels. Close the channel when you're ready."
+    },
+  ];
+
+  const FALLBACK = [
+    "I don't have that in the dossier, but the real Martial does — fastest path is mb5760.mb@gmail.com.",
+    "I'm a rule-based interface, not a clairvoyant. Try a topic: role, OHB Hellas, experience, skills, availability — or just say \"help\".",
+    "No pattern lock on that one. Want the short bio, the mission log, or the contact link?"
+  ];
+
+  function matchKB(q) {
+    const text = (q || "").trim();
+    if (!text) return null;
+    // score by number of matching patterns
+    let best = null, bestScore = 0;
+    for (const entry of KB) {
+      let score = 0;
+      for (const p of entry.patterns) if (p.test(text)) score++;
+      if (score > bestScore) { bestScore = score; best = entry; }
+    }
+    return best;
+  }
+
+  function addMsg(who, text, opts={}) {
+    const wrap = document.createElement("div");
+    wrap.className = "msg " + who;
+    const w = document.createElement("div"); w.className = "who";
+    w.textContent = who === "hermes" ? "HERMES-VII" : who === "user" ? "YOU" : "SYSTEM";
+    const b = document.createElement("div"); b.className = "body";
+    wrap.appendChild(w); wrap.appendChild(b);
+    log.appendChild(wrap);
+    log.scrollTop = log.scrollHeight;
+
+    if (opts.instant) {
+      b.textContent = text;
+      return;
+    }
+    // typewriter
+    let i = 0;
+    const speed = opts.speed || 10;
+    const cursor = document.createElement("span");
+    cursor.className = "cursor";
+    b.appendChild(cursor);
+    function step() {
+      if (i < text.length) {
+        cursor.insertAdjacentText("beforebegin", text[i]);
+        i++;
+        log.scrollTop = log.scrollHeight;
+        setTimeout(step, speed + (text[i-1] === "\n" ? 40 : 0));
+      } else {
+        cursor.remove();
+      }
+    }
+    step();
+  }
+
+  function respond(q) {
+    const entry = matchKB(q);
+    const text = entry ? entry.reply() : FALLBACK[Math.floor(Math.random()*FALLBACK.length)];
+    // small thinking delay
+    setTimeout(() => addMsg("hermes", text), 250 + Math.random()*250);
+  }
+
+  function submit(q) {
+    q = (q || "").trim();
+    if (!q) return;
+    addMsg("user", q, { instant: true });
+    input.value = "";
+    respond(q);
+  }
+
+  form.addEventListener("submit", (e) => { e.preventDefault(); submit(input.value); });
+  quick.addEventListener("click", (e) => {
+    const li = e.target.closest("li[data-q]");
+    if (li) submit(li.getAttribute("data-q"));
+  });
+
+  // Intro
+  addMsg("sys", "Handshake established. Operator dossier loaded: BAILLY, M.", { instant: true });
+  setTimeout(() => {
+    addMsg("hermes", "HERMES-VII online. I'm the AI interface to Martial Bailly's dossier — Project Management Officer at OHB Hellas.\n\nAsk whatever you want — role, mission, experience, skills — or pick a suggested query on the left.");
+  }, 500);
+}catch(e){console.error("[chat]",e);}})();
+</script>
+</body>
+</html>
